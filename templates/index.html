@@ -1,0 +1,563 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ bio.name }} | Dynamic Portfolio{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section id="hero" class="hero">
+    <div class="container hero-grid">
+        <div class="hero-content">
+            <span class="badge"><i class="fa-solid fa-graduation-cap"></i> BS Computer Science</span>
+            <h1 class="hero-title">Hi, I'm <span class="editable" data-model="bio" data-field="name" contenteditable="false">{{ bio.name }}</span></h1>
+            <h2 class="hero-subtitle"><span class="editable" data-model="bio" data-field="job_title" contenteditable="false">{{ bio.job_title }}</span></h2>
+            <p class="hero-desc editable" data-model="bio" data-field="description" contenteditable="false">
+                {{ bio.description }}
+            </p>
+            <div class="hero-actions">
+                <a href="#projects" class="btn btn-primary">View Projects <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="#contact" class="btn btn-secondary">Get In Touch</a>
+            </div>
+        </div>
+        <div class="hero-image-container">
+            <div class="hero-image-wrapper">
+                {% if bio.profile_picture %}
+                    <img id="bioProfilePic" src="{{ bio.profile_picture.url }}" alt="{{ bio.name }}">
+                {% else %}
+                    <img id="bioProfilePic" src="{% static 'images/placeholder-avatar.png' %}" alt="{{ bio.name }}">
+                {% endif %}
+                <div class="image-edit-overlay" onclick="document.getElementById('bioPicInput').click();">
+                    <i class="fa-solid fa-camera"></i> Change Photo
+                </div>
+                <input type="file" id="bioPicInput" style="display: none;" accept="image/*">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-subtitle">Biography</span>
+            <h2 class="section-title">About Me</h2>
+        </div>
+        <div class="glass-card bio-grid">
+            <div class="bio-card-info">
+                <h3>Who I Am</h3>
+                <p class="editable" data-model="bio" data-field="about_me" contenteditable="false" style="color: var(--text-secondary);">{{ bio.about_me }}</p>
+            </div>
+            <div class="bio-card-info">
+                <h3>Contact & Details</h3>
+                <ul class="bio-details-list">
+                    <li>
+                        <span class="label">Location</span>
+                        <span class="value editable" data-model="bio" data-field="city" contenteditable="false">{{ bio.city }}</span>
+                    </li>
+                    <li>
+                        <span class="label">Email</span>
+                        <span class="value editable" data-model="bio" data-field="email" contenteditable="false">{{ bio.email }}</span>
+                    </li>
+                    <li>
+                        <span class="label">Phone</span>
+                        <span class="value editable" data-model="bio" data-field="phone" contenteditable="false">{{ bio.phone }}</span>
+                    </li>
+                    <li>
+                        <span class="label">University</span>
+                        <span class="value editable" data-model="bio" data-field="university" contenteditable="false">{{ bio.university }}</span>
+                    </li>
+                    <li>
+                        <span class="label">Degree Program</span>
+                        <span class="value editable" data-model="bio" data-field="degree_program" contenteditable="false">{{ bio.degree_program }}</span>
+                    </li>
+                    <li>
+                        <span class="label">Status</span>
+                        <span class="value editable" data-model="bio" data-field="status" contenteditable="false">{{ bio.status }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Education Section -->
+<section id="education">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-subtitle">Academic Path</span>
+            <div class="header-with-action">
+                <h2 class="section-title">Education</h2>
+                <button class="btn btn-primary btn-add-item admin-only" onclick="openEducationModal()"><i class="fa-solid fa-plus"></i> Add Education</button>
+            </div>
+        </div>
+        <div class="timeline" id="education-timeline-container">
+            {% for edu in education_list %}
+            <div class="timeline-item" id="education-{{ edu.id }}" data-id="{{ edu.id }}" data-degree="{{ edu.degree }}" data-institution="{{ edu.institution }}" data-start_date="{{ edu.start_date }}" data-end_date="{{ edu.end_date }}" data-description="{{ edu.description|default:'' }}" data-order="{{ edu.order }}">
+                <div class="timeline-dot"></div>
+                <div class="glass-card">
+                    <div class="card-edit-actions admin-only">
+                        <button class="btn-card-edit" onclick="openEducationModal({{ edu.id }})" title="Edit"><i class="fa-solid fa-pencil"></i></button>
+                        <button class="btn-card-delete" onclick="deleteEducation({{ edu.id }})" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <div class="timeline-header">
+                        <div>
+                            <h3 class="timeline-title">{{ edu.degree }}</h3>
+                            <span class="timeline-subtitle">{{ edu.institution }}</span>
+                        </div>
+                        <span class="timeline-date">{{ edu.start_date }} - {{ edu.end_date }}</span>
+                    </div>
+                    {% if edu.description %}
+                    <p class="timeline-desc">{{ edu.description }}</p>
+                    {% else %}
+                    <p class="timeline-desc" style="display: none;"></p>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p id="education-empty-msg" style="text-align: center; color: var(--text-secondary);">No education history available.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Skills Section -->
+<section id="skills">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-subtitle">Technical Arsenal</span>
+            <div class="header-with-action">
+                <h2 class="section-title">My Skills</h2>
+                <button class="btn btn-primary btn-add-item admin-only" onclick="openSkillModal()"><i class="fa-solid fa-plus"></i> Add Skill</button>
+            </div>
+        </div>
+        <div class="skills-grid" id="skills-grid-container">
+            {% for category, skills in skills_by_category.items %}
+            <div class="glass-card skills-category" data-category-display="{{ category }}">
+                <h3 class="category-header">
+                    <span>
+                        {% if category == 'Frontend Development' %}<i class="fa-solid fa-desktop"></i>
+                        {% elif category == 'Backend Development' %}<i class="fa-solid fa-server"></i>
+                        {% elif category == 'Database Management' %}<i class="fa-solid fa-database"></i>
+                        {% elif category == 'Programming Languages' %}<i class="fa-solid fa-code"></i>
+                        {% else %}<i class="fa-solid fa-screwdriver-wrench"></i>{% endif %}
+                        {{ category }}
+                    </span>
+                    <button class="btn-category-delete admin-only" onclick="deleteSkillCategory('{{ skills.0.category|escapejs }}', '{{ category|escapejs }}')" title="Delete Category & All Skills"><i class="fa-solid fa-trash"></i></button>
+                </h3>
+                <div class="skills-list">
+                    {% for skill in skills %}
+                    <div class="skill-item" id="skill-{{ skill.id }}" data-id="{{ skill.id }}" data-name="{{ skill.name }}" data-category="{{ skill.category }}" data-proficiency="{{ skill.proficiency }}" data-icon="{{ skill.icon }}">
+                        <div class="skill-info">
+                            <span class="skill-name">{{ skill.name }}</span>
+                            <div class="skill-actions-wrapper">
+                                <span class="skill-value">{{ skill.proficiency }}%</span>
+                                <div class="skill-item-actions admin-only">
+                                    <button class="btn-icon-edit" onclick="openSkillModal({{ skill.id }})"><i class="fa-solid fa-pencil"></i></button>
+                                    <button class="btn-icon-delete" onclick="deleteSkill({{ skill.id }})"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="skill-bar-bg">
+                            <div class="skill-bar-fill" data-value="{{ skill.proficiency }}"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% empty %}
+            <p id="skills-empty-msg" style="text-align: center; color: var(--text-secondary); grid-column: 1 / -1;">No skills added yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Experience Section -->
+<section id="experience">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-subtitle">Professional Path</span>
+            <div class="header-with-action">
+                <h2 class="section-title">Experience</h2>
+                <button class="btn btn-primary btn-add-item admin-only" onclick="openExperienceModal()"><i class="fa-solid fa-plus"></i> Add Experience</button>
+            </div>
+        </div>
+        <div class="timeline" id="experience-timeline-container">
+            {% for exp in experience_list %}
+            <div class="timeline-item" id="experience-{{ exp.id }}" data-id="{{ exp.id }}" data-job_title="{{ exp.job_title }}" data-company="{{ exp.company }}" data-location="{{ exp.location|default:'' }}" data-start_date="{{ exp.start_date }}" data-end_date="{{ exp.end_date }}" data-description="{{ exp.description|default:'' }}" data-is_current="{% if exp.is_current %}true{% else %}false{% endif %}" data-order="{{ exp.order }}">
+                <div class="timeline-dot"></div>
+                <div class="glass-card">
+                    <div class="card-edit-actions admin-only">
+                        <button class="btn-card-edit" onclick="openExperienceModal({{ exp.id }})" title="Edit"><i class="fa-solid fa-pencil"></i></button>
+                        <button class="btn-card-delete" onclick="deleteExperience({{ exp.id }})" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <div class="timeline-header">
+                        <div>
+                            <h3 class="timeline-title">{{ exp.job_title }}</h3>
+                            <span class="timeline-subtitle">{{ exp.company }} {% if exp.location %}({{ exp.location }}){% endif %}</span>
+                        </div>
+                        <span class="timeline-date">{{ exp.start_date }} - {{ exp.end_date }}</span>
+                    </div>
+                    {% if exp.description %}
+                    <p class="timeline-desc">{{ exp.description }}</p>
+                    {% else %}
+                    <p class="timeline-desc" style="display: none;"></p>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="glass-card">
+                    <div class="timeline-header">
+                        <div>
+                            <h3 class="timeline-title">Academic & Project Experience</h3>
+                            <span class="timeline-subtitle">University of Management & Technology</span>
+                        </div>
+                        <span class="timeline-date">2023 - Present</span>
+                    </div>
+                    <p class="timeline-desc">Implemented multiple hands-on coding assignments including database models, scanner programs for compilers, web design projects, and machine learning models in academic courses.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Projects Section -->
+<section id="projects">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-subtitle">Showcase</span>
+            <div class="header-with-action">
+                <h2 class="section-title">Featured Projects</h2>
+                <button class="btn btn-primary btn-add-item admin-only" onclick="openProjectModal()"><i class="fa-solid fa-plus"></i> Add Project</button>
+            </div>
+        </div>
+        <div class="projects-grid" id="projects-grid-container">
+            {% for project in projects_list %}
+            <div class="glass-card project-card" id="project-{{ project.id }}" data-id="{{ project.id }}" data-title="{{ project.title }}" data-description="{{ project.description }}" data-technologies="{{ project.technologies }}" data-live_url="{{ project.live_url|default:'' }}" data-github_url="{{ project.github_url|default:'' }}" data-order="{{ project.order }}">
+                <div class="card-edit-actions admin-only">
+                    <button class="btn-card-edit" onclick="openProjectModal({{ project.id }})" title="Edit"><i class="fa-solid fa-pencil"></i></button>
+                    <button class="btn-card-delete" onclick="deleteProject({{ project.id }})" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <div class="project-image">
+                    {% if project.image %}
+                        <img src="{{ project.image.url }}" alt="{{ project.title }}">
+                    {% else %}
+                        <img src="{% static 'images/placeholder-project.png' %}" alt="{{ project.title }}">
+                    {% endif %}
+                </div>
+                <div class="project-content">
+                    <div class="project-tags">
+                        {% for tech in project.technologies_list %}
+                        <span class="project-tag">{{ tech }}</span>
+                        {% endfor %}
+                    </div>
+                    <h3 class="project-title">{{ project.title }}</h3>
+                    <p class="project-desc">{{ project.description }}</p>
+                    <div class="project-links">
+                        {% if project.github_url %}
+                        <a href="{{ project.github_url }}" target="_blank" class="project-link"><i class="fa-brands fa-github"></i> Source</a>
+                        {% endif %}
+                        {% if project.live_url %}
+                        <a href="{{ project.live_url }}" target="_blank" class="project-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> Demo</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p id="projects-empty-msg" style="text-align: center; color: var(--text-secondary); grid-column: 1 / -1;">No projects listed.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact">
+    <div class="container contact-container">
+        <div class="section-header">
+            <span class="section-subtitle">Get In Touch</span>
+            <h2 class="section-title">Contact Me</h2>
+        </div>
+        
+        <div class="glass-card">
+            {% if message_success %}
+                <div class="alert alert-success">
+                    <i class="fa-solid fa-circle-check"></i> {{ message_success }}
+                </div>
+            {% endif %}
+
+            <!-- Netlify Form integration works at build time. Django handles it dynamically at runtime. -->
+            <form method="POST" action="#contact" data-netlify="true" name="contact" class="contact-form">
+                {% csrf_token %}
+                <input type="hidden" name="form-name" value="contact" />
+                
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label for="name">Your Name</label>
+                        <input type="text" id="name" name="name" class="form-control" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Your Email</label>
+                        <input type="email" id="email" name="email" class="form-control" placeholder="john@example.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" name="subject" class="form-control" placeholder="Project collaboration request" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" class="form-control" placeholder="Write your message here..." required></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="align-self: flex-start;">
+                    Send Message <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ==============================================================================
+     MODAL EDITORS (MVT Views & ModelForms Bindings)
+     ============================================================================== -->
+
+<!-- Education Modal -->
+<div id="educationModal" class="modal">
+    <div class="modal-content glass-card">
+        <div class="modal-header">
+            <h2 id="educationModalTitle">Add Education</h2>
+            <button class="modal-close" onclick="closeModal('educationModal')">&times;</button>
+        </div>
+        <form id="educationForm" onsubmit="saveEducation(event)">
+            <input type="hidden" name="id" id="edu_id">
+            
+            <div class="form-group">
+                <label for="edu_degree">Degree Program</label>
+                <input type="text" id="edu_degree" name="degree" class="form-control" required placeholder="e.g. BS Computer Science">
+                <div class="error-msg" id="error_edu_degree"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="edu_institution">Institution</label>
+                <input type="text" id="edu_institution" name="institution" class="form-control" required placeholder="e.g. UMT, Lahore">
+                <div class="error-msg" id="error_edu_institution"></div>
+            </div>
+            
+            <div class="form-group-row">
+                <div class="form-group">
+                    <label for="edu_start_date">Start Date</label>
+                    <input type="text" id="edu_start_date" name="start_date" class="form-control" required placeholder="e.g. 2023 or Oct 2023">
+                    <div class="error-msg" id="error_edu_start_date"></div>
+                </div>
+                <div class="form-group">
+                    <label for="edu_end_date">End Date</label>
+                    <input type="text" id="edu_end_date" name="end_date" class="form-control" required placeholder="e.g. Present or 2027">
+                    <div class="error-msg" id="error_edu_end_date"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="edu_description">Description / Focus Area</label>
+                <textarea id="edu_description" name="description" class="form-control" placeholder="Describe key courses or details..."></textarea>
+                <div class="error-msg" id="error_edu_description"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="edu_order">Display Order</label>
+                <input type="number" id="edu_order" name="order" class="form-control" value="0" min="0">
+                <div class="error-msg" id="error_edu_order"></div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('educationModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Experience Modal -->
+<div id="experienceModal" class="modal">
+    <div class="modal-content glass-card">
+        <div class="modal-header">
+            <h2 id="experienceModalTitle">Add Experience</h2>
+            <button class="modal-close" onclick="closeModal('experienceModal')">&times;</button>
+        </div>
+        <form id="experienceForm" onsubmit="saveExperience(event)">
+            <input type="hidden" name="id" id="exp_id">
+            
+            <div class="form-group">
+                <label for="exp_job_title">Job Title</label>
+                <input type="text" id="exp_job_title" name="job_title" class="form-control" required placeholder="e.g. Software Engineer Intern">
+                <div class="error-msg" id="error_exp_job_title"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="exp_company">Company / Organization</label>
+                <input type="text" id="exp_company" name="company" class="form-control" required placeholder="e.g. Academic Work">
+                <div class="error-msg" id="error_exp_company"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="exp_location">Location</label>
+                <input type="text" id="exp_location" name="location" class="form-control" placeholder="e.g. Lahore">
+                <div class="error-msg" id="error_exp_location"></div>
+            </div>
+            
+            <div class="form-group-row">
+                <div class="form-group">
+                    <label for="exp_start_date">Start Date</label>
+                    <input type="text" id="exp_start_date" name="start_date" class="form-control" required placeholder="e.g. 2023 or Nov 2023">
+                    <div class="error-msg" id="error_exp_start_date"></div>
+                </div>
+                <div class="form-group">
+                    <label for="exp_end_date">End Date</label>
+                    <input type="text" id="exp_end_date" name="end_date" class="form-control" value="Present" required placeholder="e.g. Present or 2024">
+                    <div class="error-msg" id="error_exp_end_date"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="exp_description">Job Description</label>
+                <textarea id="exp_description" name="description" class="form-control" required placeholder="Describe responsibilities and tech stack..."></textarea>
+                <div class="error-msg" id="error_exp_description"></div>
+            </div>
+
+            <div class="form-group-row">
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="exp_is_current" name="is_current" value="true">
+                    <label for="exp_is_current">Currently Working Here</label>
+                </div>
+                <div class="form-group">
+                    <label for="exp_order">Display Order</label>
+                    <input type="number" id="exp_order" name="order" class="form-control" value="0" min="0">
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('experienceModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Skill Modal -->
+<div id="skillModal" class="modal">
+    <div class="modal-content glass-card">
+        <div class="modal-header">
+            <h2 id="skillModalTitle">Add Skill</h2>
+            <button class="modal-close" onclick="closeModal('skillModal')">&times;</button>
+        </div>
+        <form id="skillForm" onsubmit="saveSkill(event)">
+            <input type="hidden" name="id" id="skill_id">
+            
+            <div class="form-group">
+                <label for="skill_name">Skill Name</label>
+                <input type="text" id="skill_name" name="name" class="form-control" required placeholder="e.g. Kotlin or Docker">
+                <div class="error-msg" id="error_skill_name"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="skill_category">Category</label>
+                <select id="skill_category" name="category" class="form-control" required>
+                    <option value="Frontend">Frontend Development</option>
+                    <option value="Backend">Backend Development</option>
+                    <option value="Database">Database Management</option>
+                    <option value="Languages">Programming Languages</option>
+                    <option value="Tools">Tools & Frameworks</option>
+                </select>
+                <div class="error-msg" id="error_skill_category"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="skill_proficiency">Proficiency Percentage</label>
+                <div class="range-container">
+                    <input type="range" id="skill_proficiency" name="proficiency" min="1" max="100" value="80" class="form-control" oninput="this.nextElementSibling.value = this.value + '%'">
+                    <output style="color: var(--text-primary); font-weight: bold; width: 45px; text-align: right;">80%</output>
+                </div>
+                <div class="error-msg" id="error_skill_proficiency"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="skill_icon">FontAwesome/Brand Icon Identifier Class</label>
+                <input type="text" id="skill_icon" name="icon" class="form-control" placeholder="e.g. fa-brands fa-react or fa-solid fa-database" required value="fa-solid fa-code">
+                <div class="error-msg" id="error_skill_icon"></div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('skillModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Project Modal -->
+<div id="projectModal" class="modal">
+    <div class="modal-content glass-card">
+        <div class="modal-header">
+            <h2 id="projectModalTitle">Add Project</h2>
+            <button class="modal-close" onclick="closeModal('projectModal')">&times;</button>
+        </div>
+        <form id="projectForm" onsubmit="saveProject(event)" enctype="multipart/form-data">
+            <input type="hidden" name="id" id="project_id">
+            
+            <div class="form-group">
+                <label for="project_title">Project Title</label>
+                <input type="text" id="project_title" name="title" class="form-control" required placeholder="e.g. AgroShield - Crop Disease Diagnostic">
+                <div class="error-msg" id="error_project_title"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="project_description">Project Description</label>
+                <textarea id="project_description" name="description" class="form-control" required placeholder="Detailed description of features and impact..."></textarea>
+                <div class="error-msg" id="error_project_description"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="project_technologies">Technologies Used (Comma-separated)</label>
+                <input type="text" id="project_technologies" name="technologies" class="form-control" required placeholder="e.g. React Native, Kotlin, Django">
+                <div class="error-msg" id="error_project_technologies"></div>
+            </div>
+
+            <div class="form-group-row">
+                <div class="form-group">
+                    <label for="project_image">Project Thumbnail / Image</label>
+                    <input type="file" id="project_image" name="image" class="form-control" accept="image/*">
+                    <div class="error-msg" id="error_project_image"></div>
+                </div>
+                <div class="form-group">
+                    <label for="project_order">Display Order</label>
+                    <input type="number" id="project_order" name="order" class="form-control" value="0" min="0">
+                    <div class="error-msg" id="error_project_order"></div>
+                </div>
+            </div>
+
+            <div class="form-group-row">
+                <div class="form-group">
+                    <label for="project_github_url">GitHub Code Link (Optional)</label>
+                    <input type="url" id="project_github_url" name="github_url" class="form-control" placeholder="https://github.com/...">
+                    <div class="error-msg" id="error_project_github_url"></div>
+                </div>
+                <div class="form-group">
+                    <label for="project_live_url">Live Demo Link (Optional)</label>
+                    <input type="url" id="project_live_url" name="live_url" class="form-control" placeholder="https://...">
+                    <div class="error-msg" id="error_project_live_url"></div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('projectModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

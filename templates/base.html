@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dynamic Professional Portfolio of Hassan Afzal - BS CS Student & Software Developer">
+    <title>{% block title %}{{ bio.name }} | Portfolio{% endblock %}</title>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=1.2">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Edit Mode Status Banner -->
+    <div class="edit-banner" id="editBanner">
+        <div class="banner-content">
+            <i class="fa-solid fa-pen-to-square"></i> <strong>Developer Edit Mode Active</strong> &mdash; Hover and click text or card controls to modify in real-time.
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <i class="fa-solid fa-code"></i> {{ bio.name|default:"Hassan Afzal" }} <span>Portfolio</span>
+            </a>
+            
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle Navigation">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <nav>
+                <ul id="navLinks">
+                    <li><a href="#hero" class="active">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#education">Education</a></li>
+                    <li><a href="#skills">Skills</a></li>
+                    <li><a href="#experience">Experience</a></li>
+                    <li><a href="#projects">Projects</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+
+            <div class="edit-toggle-wrapper">
+                <span class="toggle-label"><i class="fa-solid fa-lock"></i> View</span>
+                <label class="switch">
+                    <input type="checkbox" id="editModeToggle">
+                    <span class="slider round"></span>
+                </label>
+                <span class="toggle-label"><i class="fa-solid fa-unlock"></i> Edit</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-links">
+                {% if bio.github_url %}
+                <a href="{{ bio.github_url }}" target="_blank" class="footer-link" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+                {% endif %}
+                {% if bio.linkedin_url %}
+                <a href="{{ bio.linkedin_url }}" target="_blank" class="footer-link" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+                {% endif %}
+                <a href="mailto:{{ bio.email }}" class="footer-link" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+            </div>
+            <p class="copyright">&copy; {% now "Y" %} {{ bio.name|default:"Hassan Afzal" }}. All Rights Reserved.</p>
+            <p class="copyright" style="margin-top: 5px; opacity: 0.5; font-size: 0.75rem;">Developed with Django MVT</p>
+        </div>
+    </footer>
+
+    <!-- Password Verification Modal -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content glass-card" style="max-width: 400px; padding: 2rem;">
+            <div class="modal-header" style="margin-bottom: 1rem; padding-bottom: 0.5rem;">
+                <h2>Developer Access</h2>
+                <button class="modal-close" id="passwordModalClose" onclick="closePasswordModal()">&times;</button>
+            </div>
+            <form id="passwordForm" onsubmit="submitPasswordForm(event)">
+                <div class="form-group" style="gap: 0.75rem;">
+                    <label for="developer_password">Enter Password</label>
+                    <input type="password" id="developer_password" class="form-control" placeholder="••••••••" required>
+                    <div class="error-msg" id="passwordError" style="margin-top: 0.25rem;"></div>
+                </div>
+                <div class="modal-footer" style="margin-top: 1rem; padding-top: 1rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closePasswordModal()" style="padding: 0.6rem 1.5rem; font-size: 0.9rem;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1.5rem; font-size: 0.9rem;">Unlock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div id="confirmDeleteModal" class="modal">
+        <div class="modal-content glass-card" style="max-width: 450px; padding: 2rem;">
+            <div class="modal-header" style="margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(239, 68, 68, 0.2);">
+                <h2 style="background: linear-gradient(135deg, #ef4444, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"><i class="fa-solid fa-triangle-exclamation"></i> Confirm Deletion</h2>
+                <button class="modal-close" onclick="closeConfirmDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="margin-bottom: 1.5rem;">
+                <p id="confirmDeleteMessage" style="color: var(--text-secondary); font-size: 1rem;"></p>
+            </div>
+            <div class="modal-footer" style="margin-top: 1rem; padding-top: 1rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeConfirmDeleteModal()" style="padding: 0.6rem 1.5rem; font-size: 0.9rem;">Cancel</button>
+                <button type="button" class="btn btn-delete-confirm" onclick="submitConfirmDelete()" style="padding: 0.6rem 1.5rem; font-size: 0.9rem;">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CSRF Token and JS Setup -->
+    <script>
+        window.csrfToken = "{{ csrf_token }}";
+        window.isAdminAuthenticated = {{ is_admin|yesno:"true,false" }};
+    </script>
+    <!-- JavaScript File -->
+    <script src="{% static 'js/main.js' %}?v=1.3"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
