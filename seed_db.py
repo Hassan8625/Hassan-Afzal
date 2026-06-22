@@ -23,7 +23,7 @@ def seed_database():
     bio = Bio.objects.create(
         name="Hassan Afzal",
         job_title="Mobile Application Developer & Full-Stack Engineer",
-        profile_picture="bio/profile_pic.png",
+        profile_picture="bio/profile_pic.jpg",
         description="I am a forward-thinking Full-Stack Developer specializing in building high-performance web and mobile applications leveraging modern development ecosystems. Beyond core development, I bridge the gap between software engineering and automation by designing advanced, event-driven pipelines with n8n to optimize system efficiency. I thrive on deep-dive technical problem-solving, possessing a strong knack for diagnosing complex software bottlenecks, managing lower-level system configurations, and implementing robust error-handling mechanisms that ensure rock-solid application stability.",
         about_me="I am a passionate computer science student focused on software engineering and web technologies. I enjoy building dynamic, responsive, and robust web applications with modern backend integrations. My current academic pursuits involve Compiler Construction, Database Management, and Machine Learning. I aim to write clean, optimized, and documentable code.",
         email="F2023266312@umt.edu.pk",
